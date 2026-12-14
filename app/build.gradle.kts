@@ -10,11 +10,11 @@ android {
         applicationId = "io.github.covershift.audioem"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "0.2.1-fw-export"
+        versionCode = 12
+        versionName = "0.2.2-fw-inventory"
     }
     buildTypes {
-        getByName("debug") { applicationIdSuffix = ".firmwareprobe" }
+        getByName("debug") { applicationIdSuffix = ".firmwareinventory" }
         create("bench") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".bench"

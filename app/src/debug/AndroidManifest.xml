@@ -6,8 +6,14 @@
     <uses-permission android:name="zjinnova.android.permission.ZLINK_SERVICE" tools:node="remove"/>
     <queries>
         <package android:name="com.qf.appstore"/>
+        <package android:name="com.qf.upgrade"/>
+        <package android:name="com.qf.update"/>
+        <package android:name="com.qf.systemupdate"/>
+        <package android:name="com.qf.ota"/>
+        <package android:name="com.qf.deviceserviceNew"/>
+        <package android:name="com.qf.deviceservice"/>
     </queries>
-    <application android:label="Audi FIS Firmware" tools:replace="android:label">
+    <application android:label="Audi FIS Updater" tools:replace="android:label">
         <activity android:name="io.github.covershift.audioem.MainActivity" tools:node="remove"/>
         <activity android:name="io.github.covershift.audioem.FisStatusActivity" tools:node="remove"/>
         <activity android:name="io.github.covershift.audioem.ZlinkLogcatActivity" tools:node="remove"/>
