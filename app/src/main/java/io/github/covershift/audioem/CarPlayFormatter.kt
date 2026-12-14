@@ -14,9 +14,9 @@ internal data class CarPlaySample(
 internal fun interface CarPlaySource {
     fun snapshot(): CarPlaySample
 }
-internal data class FisText(val top: String, val bottom: String)
+internal data class FisPreviewLines(val top: String, val bottom: String)
 internal sealed interface FisPreview {
-    data class Text(val value: FisText) : FisPreview
+    data class Text(val value: FisPreviewLines) : FisPreview
     data object Yield : FisPreview
     data object Unavailable : FisPreview
 }
@@ -37,7 +37,7 @@ internal class CarPlayFormatter(
                oemWarning: Boolean = false): FisPreview {
         if (oemWarning) return FisPreview.Yield
         if (!transportAvailable) return FisPreview.Unavailable
-        fun text(a: String, b: String = "") = FisPreview.Text(FisText(line(a), line(b)))
+        fun text(a: String, b: String = "") = FisPreview.Text(FisPreviewLines(line(a), line(b)))
         if (sample.mode == CarPlayMode.DISCONNECTED) return text("")
         val fresh = sample.observedAtMs >= 0 && nowMs >= sample.observedAtMs &&
             nowMs - sample.observedAtMs <= staleMs

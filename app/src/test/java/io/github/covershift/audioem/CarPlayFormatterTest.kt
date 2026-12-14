@@ -9,7 +9,7 @@ class CarPlayFormatterTest {
     private val track = CarPlayTrack("Canción larguísima", "Niño Álvarez")
     private fun sample(mode: CarPlayMode = CarPlayMode.PLAYING, data: CarPlayTrack? = track,
                        time: Long = now) = CarPlaySample(mode, data, time)
-    private fun text(a: String, b: String = "") = FisPreview.Text(FisText(a,b))
+    private fun text(a: String, b: String = "") = FisPreview.Text(FisPreviewLines(a,b))
     @Test fun unicodeAndWidth() {
         assertEquals(text("NINO ALV", "CANCION"), f.render(sample(), now))
     }
