@@ -23,3 +23,6 @@ See [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Installation and diagnostics
 The first deliverable is a standalone offline diagnostic APK, installable without a laptop. See [on-device workflow](docs/ON_DEVICE_DIAGNOSTICS.md) and [FIS states](docs/FIS_DISPLAY_STATES.md). No release APK yet.
+
+## Diagnostic prototype
+Source code for the first read-only APK and a one-tap TXT receiver is in app/ and receiver/. See [setup](docs/PROTOTYPE_SETUP.md). This is not yet a validated release; CAN transmission is deliberately absent.

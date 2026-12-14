@@ -1,0 +1,11 @@
+name = "audi-oem-diagnostics"
+main = "src/index.mjs"
+compatibility_date = "2025-01-01"
+[vars]
+PUBLIC_READ = "false"
+[[durable_objects.bindings]]
+name = "REPORTS"
+class_name = "Reports"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Reports"]
