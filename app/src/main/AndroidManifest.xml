@@ -4,13 +4,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Development permission; normal installs may be denied. No escalation. -->
-    <uses-permission android:name="android.permission.READ_LOGS"/>
     <!-- Ask Android for the vendor-declared permission; do not define it or bypass denial. -->
     <uses-permission android:name="zjinnova.android.permission.ZLINK_SERVICE"/>
     <queries>
         <package android:name="com.zjinnova.zlink"/>
         <package android:name="com.qf.framework"/>
+        <package android:name="com.qf.canbus"/>
+        <package android:name="com.qf.vehicle"/>
+        <package android:name="com.qf.carapp"/>
+        <package android:name="com.qf.canbus2"/>
     </queries>
     <application android:label="Audi OEM Integration" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
@@ -25,6 +27,10 @@
         <activity android:name=".ZlinkLogcatActivity" android:exported="false"/>
         <service android:name=".ZlinkLogcatService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated bounded local ZLINK song metadata diagnostic"/>
+        </service>
+        <activity android:name=".FisStatusActivity" android:exported="false"/>
+        <service android:name=".FisStatusService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Owner started local CarPlay connection status observation"/>
         </service>
         <service android:name=".Recorder" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated offline head unit media diagnostics"/>
