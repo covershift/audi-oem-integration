@@ -2,7 +2,7 @@
 
 | Milestone | Deliverable | Exit criterion |
 |---|---|---|
-| 0.1 | Read-only QF001 and media-session diagnostics | Identify available services and whether CarPlay exposes title/artist; redact device identifiers |
+| 0.1 | Standalone offline diagnostic APK with local report export | Install without laptop; capture offline CarPlay state transitions and export a redacted report; identify permitted interfaces |
 | 0.2 | OEM communication research and offline protocol model | Identify evidence for radio presence requirements and transport constraints; no live writes |
 | 0.3 | Metadata bridge and FIS formatter | Synthetic track/artist tests including long text, pause and disconnect |
 | 0.4 | Background Android prototype with mock transport | Lifecycle tests, fail-closed behavior, reversible installation |

@@ -14,3 +14,7 @@ Audi A3 8P / 8PA, 2007, red FIS; Android QF001; Raise RZ-AD51; CAN-box firmware 
 - Public repository: no VIN, UUID, serials, private logs, proprietary APKs, credentials or personal data. Use synthetic fixtures and keep device captures local.
 - Test missing/stale metadata, track changes, long/unsupported characters, pause/disconnect, service shutdown and unavailable transport. Do not claim the DTC is resolved until physically verified.
 - Keep work small, reproducible and documented. No unrelated feature expansion.
+
+## On-device workflow
+- First APK must be installable directly from GitHub Releases and collect bounded, persistent, user-controlled diagnostics offline, without requiring ADB or root. Provide report preview, export and deletion; no automatic uploads. Follow docs/ON_DEVICE_DIAGNOSTICS.md.
+- Follow docs/FIS_DISPLAY_STATES.md for idle, paused, disconnected, stale metadata and Unicode cases. Radio presence must not depend on active playback. Preserve existing Gateway coding as the baseline; evaluate both registration states only in isolated bench validation.

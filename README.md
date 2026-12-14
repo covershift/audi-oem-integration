@@ -20,3 +20,6 @@ Planning and read-only diagnostics. No functional emulator, APK or live CAN tran
 Prefer existing hardware and a reversible background Android service. Keep live vehicle communication disabled during development; validate with offline fixtures and an isolated bench first.
 
 See [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md).
+
+## Installation and diagnostics
+The first deliverable is a standalone offline diagnostic APK, installable without a laptop. See [on-device workflow](docs/ON_DEVICE_DIAGNOSTICS.md) and [FIS states](docs/FIS_DISPLAY_STATES.md). No release APK yet.
