@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Development permission; normal installs may be denied. No escalation. -->
+    <uses-permission android:name="android.permission.READ_LOGS"/>
     <!-- Ask Android for the vendor-declared permission; do not define it or bypass denial. -->
     <uses-permission android:name="zjinnova.android.permission.ZLINK_SERVICE"/>
     <queries>
@@ -19,6 +21,10 @@
         </activity>
         <service android:name=".MediaAccess" android:exported="true" android:label="Audi OEM Media Access" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+        </service>
+        <activity android:name=".ZlinkLogcatActivity" android:exported="false"/>
+        <service android:name=".ZlinkLogcatService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated bounded local ZLINK song metadata diagnostic"/>
         </service>
         <service android:name=".Recorder" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User initiated offline head unit media diagnostics"/>
