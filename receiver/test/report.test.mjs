@@ -11,3 +11,9 @@ test("reject injected state and oversized event list",()=>{
  assert.throws(()=>sanitize({id,sdk:32,events:[{state:"SECRET",sessions:1,title:true,artist:true}]}));
  assert.throws(()=>sanitize({id,sdk:32,events:Array(121).fill({})}));
 });
+
+test("track changes do not disclose metadata",()=>{
+ const r=sanitize({id,sdk:32,events:[{state:"PLAYING",sessions:1,title:true,artist:true,trackChanged:true,track:"PRIVATE SONG"}]});
+ assert.match(r.text,/trackChanged=true/); assert.doesNotMatch(r.text,/PRIVATE SONG/);
+ assert.throws(()=>sanitize({id,sdk:32,events:[{state:"PLAYING",sessions:1,title:true,artist:true,trackChanged:"PRIVATE"}]}));
+});

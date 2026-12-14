@@ -1,18 +1,17 @@
 package io.github.covershift.audioem
 
 import android.Manifest
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
-import android.view.ViewGroup
 import android.widget.*
 import androidx.work.*
 import java.util.concurrent.TimeUnit
 
-class MainActivity: Activity() {
+class MainActivity: ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var queue: TextView
     private var exportText = ""
@@ -27,12 +26,17 @@ class MainActivity: Activity() {
         label("Solo lectura. CAN deshabilitado. No se capturan títulos ni notificaciones.")
         status = label("")
         queue = label("Envío: sin reporte")
-        button("Autorizar acceso multimedia") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        button("Autorizar acceso multimedia") {
+            try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            catch (_: Exception) { Toast.makeText(this,"La radio no ofrece este ajuste",Toast.LENGTH_LONG).show() }
+        }
         button("Iniciar registro") {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),3)
-            startForegroundService(Intent(this,Recorder::class.java))
-            status.text="Registro solicitado; puedes abrir CarPlay"
+            try {
+                startForegroundService(Intent(this,Recorder::class.java))
+                status.text="Registro solicitado; puedes abrir CarPlay"
+            } catch (_: Exception) { status.text="Android no permitió iniciar el registro" }
         }
         button("Detener registro") { stopService(Intent(this,Recorder::class.java)); refresh() }
         button("Ver reporte") {
@@ -44,6 +48,10 @@ class MainActivity: Activity() {
                 Toast.makeText(this,"Configura el receptor una sola vez",Toast.LENGTH_LONG).show()
             } else {
                 val payload=ReportStore.snapshot(this).toString()
+                if (payload.toByteArray(Charsets.UTF_8).size > 8000) {
+                    Toast.makeText(this,"Reporte demasiado grande; exporta o reinicia el registro",Toast.LENGTH_LONG).show()
+                    return@button
+                }
                 val request=OneTimeWorkRequestBuilder<UploadWorker>()
                     .setInputData(workDataOf("payload" to payload))
                     .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -67,29 +75,22 @@ class MainActivity: Activity() {
             catch (_:Exception) { Toast.makeText(this,"Configuración inválida o no disponible",Toast.LENGTH_LONG).show() }
         }
         button("Actualizar estado") { refresh() }
+        WorkManager.getInstance(this).getWorkInfosForUniqueWorkLiveData("upload").observe(this) { infos ->
+            val state = infos.firstOrNull { !it.state.isFinished }?.state ?: infos.lastOrNull()?.state
+            queue.text="Envío: "+when(state) {
+                WorkInfo.State.ENQUEUED,WorkInfo.State.BLOCKED -> "Pendiente de conexión o reintento"
+                WorkInfo.State.RUNNING -> "Enviando"
+                WorkInfo.State.SUCCEEDED -> "Enviado"
+                WorkInfo.State.FAILED -> "Error"
+                WorkInfo.State.CANCELLED -> "Cancelado"
+                else -> "Sin reporte"
+            }
+        }
         refresh()
     }
-    // Activity uses explicit refresh rather than a lifecycle dependency.
     private fun refresh() {
         status.text="Android SDK "+Build.VERSION.SDK_INT+" | Eventos: "+ReportStore.count(this)
-        val wm=WorkManager.getInstance(this)
-        wm.getWorkInfosForUniqueWork("upload").apply {
-            addListener({
-                try {
-                    val state=get().firstOrNull()?.state
-                    queue.text="Envío: "+when(state) {
-                        WorkInfo.State.ENQUEUED,WorkInfo.State.BLOCKED -> "Pendiente de conexión o reintento"
-                        WorkInfo.State.RUNNING -> "Enviando"
-                        WorkInfo.State.SUCCEEDED -> "Enviado"
-                        WorkInfo.State.FAILED -> "Error"
-                        WorkInfo.State.CANCELLED -> "Cancelado"
-                        else -> "Sin reporte"
-                    }
-                } catch (_:Exception) { queue.text="Envío: estado no disponible" }
-            },mainExecutorCompat())
-        }
     }
-    private fun mainExecutorCompat() = java.util.concurrent.Executor { runOnUiThread(it) }
     override fun onResume() { super.onResume(); if (::status.isInitialized) refresh() }
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
         super.onActivityResult(requestCode,resultCode,data)

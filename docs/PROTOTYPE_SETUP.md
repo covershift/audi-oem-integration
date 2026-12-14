@@ -17,3 +17,6 @@ Cloudflare account and a one-time deployment are needed; no service is provision
 - Debug APK is not a release; build and bench tests still needed.
 - Offline queue supports one pending report at a time. Additional taps while queued keep the first report. Cancel if you need to replace it. Cancellation cannot retract an already accepted report.
 - Receiver's rate limit is per channel; duplicate history bounded to 100 IDs; public reads disabled by default.
+
+## v0.1.1-dev
+CI provisions Android SDK explicitly; separate receiver tests and APK signature/checksum validation. Recording detects metadata changes in memory and logs only a boolean. Upload state is observed by the UI; log length and WorkManager input are bounded. No vehicle testing or hosted receiver yet.

@@ -13,6 +13,7 @@ import android.os.Looper
 class Recorder : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
+    private var lastTrack: Pair<String?, String?>? = null
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
@@ -22,7 +23,7 @@ class Recorder : Service() {
     }
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val manager = getSystemService(NotificationManager::class.java)
+        val manager = getSystemService(NotificationManager::class.java) ?: run { stopSelf(); return START_NOT_STICKY }
         manager.createNotificationChannel(NotificationChannel("recording","Diagnóstico",NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
         startForeground(1, Notification.Builder(this,"recording").setContentTitle("Audi OEM: diagnóstico activo")
@@ -32,8 +33,8 @@ class Recorder : Service() {
     }
     private fun sample() {
         try {
-            val sessions = getSystemService(MediaSessionManager::class.java)
-                .getActiveSessions(ComponentName(this,MediaAccess::class.java))
+            val mediaManager = getSystemService(MediaSessionManager::class.java) ?: error("Media manager unavailable")
+            val sessions = mediaManager.getActiveSessions(ComponentName(this,MediaAccess::class.java))
             val selected = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
                 ?: sessions.firstOrNull()
             val s = when(selected?.playbackState?.state) {
@@ -44,11 +45,18 @@ class Recorder : Service() {
                 else -> if (sessions.isEmpty()) "NO_SESSION" else "UNKNOWN"
             }
             val m = selected?.metadata
-            ReportStore.append(this,s,sessions.size,!m?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank(),
-                !m?.getString(MediaMetadata.METADATA_KEY_ARTIST).isNullOrBlank())
+            // Compare in memory only; never persist the actual title or artist.
+            val title = m?.getString(MediaMetadata.METADATA_KEY_TITLE)
+            val artist = m?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+            val current = if (title.isNullOrBlank() && artist.isNullOrBlank()) null else title to artist
+            val changed = current != null && current != lastTrack
+            lastTrack = current
+            ReportStore.append(this,s,sessions.size,!title.isNullOrBlank(),!artist.isNullOrBlank(),changed)
         } catch (_: SecurityException) {
+            lastTrack = null
             ReportStore.append(this,"ACCESS_DENIED",0,false,false)
         } catch (_: Exception) {
+            lastTrack = null
             ReportStore.append(this,"ERROR",0,false,false)
         }
     }

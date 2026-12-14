@@ -7,8 +7,8 @@ export function sanitize(input) {
     "MEDIA SOURCE: UNVERIFIED", "EVENTS: "+input.events.length];
   for (const event of input.events) {
     if (!event || !states.has(event.state) || !Number.isInteger(event.sessions) ||
-        event.sessions < 0 || event.sessions > 50 || typeof event.title !== "boolean" || typeof event.artist !== "boolean") throw Error("invalid");
-    lines.push(event.state+" sessions="+event.sessions+" title="+event.title+" artist="+event.artist);
+        event.sessions < 0 || event.sessions > 50 || typeof event.title !== "boolean" || typeof event.artist !== "boolean" || (event.trackChanged !== undefined && typeof event.trackChanged !== "boolean")) throw Error("invalid");
+    lines.push(event.state+" sessions="+event.sessions+" title="+event.title+" artist="+event.artist+" trackChanged="+(event.trackChanged===true));
   }
   return {id:input.id, text:lines.join("\n")+"\n"};
 }
