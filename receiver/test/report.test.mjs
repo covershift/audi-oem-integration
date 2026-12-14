@@ -17,3 +17,14 @@ test("track changes do not disclose metadata",()=>{
  assert.match(r.text,/trackChanged=true/); assert.doesNotMatch(r.text,/PRIVATE SONG/);
  assert.throws(()=>sanitize({id,sdk:32,events:[{state:"PLAYING",sessions:1,title:true,artist:true,trackChanged:"PRIVATE"}]}));
 });
+
+test("ZLINK probe fields are allowlisted and private extras are dropped",()=>{
+ const e={state:"UNKNOWN",sessions:1,title:false,artist:false,owner:"ZLINK",signal:"CONNECTED",mode:"carplay_wireless",installed:true,listening:true,zlinkSessions:1,raw:"SECRET"};
+ const r=sanitize({id,sdk:29,events:[e]});
+ assert.match(r.text,/owner=ZLINK signal=CONNECTED mode=carplay_wireless/);
+ assert.doesNotMatch(r.text,/SECRET/);
+ for (const key of ["owner","signal","mode","installed","listening","zlinkSessions"]) {
+   assert.throws(()=>sanitize({id,sdk:29,events:[{...e,[key]:"PRIVATE"}]}));
+ }
+ assert.throws(()=>sanitize({id,sdk:29,events:[{...e,zlinkSessions:2}]}));
+});

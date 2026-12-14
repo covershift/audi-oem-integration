@@ -22,8 +22,8 @@ class MainActivity: ComponentActivity() {
         setContentView(scroll)
         fun label(s: String) = TextView(this).apply { text=s; textSize=18f; layout.addView(this) }
         fun button(s: String, f: () -> Unit) { layout.addView(Button(this).apply { text=s; setOnClickListener { f() } }) }
-        label("Audi OEM Integration — Diagnóstico 0.1")
-        label("Solo lectura. CAN deshabilitado. No se capturan títulos ni notificaciones.")
+        label("Audi OEM Integration — Diagnóstico ZLINK 0.1.2-dev")
+        label("Solo lectura. CAN deshabilitado. ZLINK / CarPlay; no se guardan títulos, artistas ni notificaciones.")
         status = label("")
         queue = label("Envío: sin reporte")
         button("Autorizar acceso multimedia") {

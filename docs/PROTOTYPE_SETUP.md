@@ -20,3 +20,9 @@ Cloudflare account and a one-time deployment are needed; no service is provision
 
 ## v0.1.1-dev
 CI provisions Android SDK explicitly; separate receiver tests and APK signature/checksum validation. Recording detects metadata changes in memory and logs only a boolean. Upload state is observed by the UI; log length and WorkManager input are bounded. No vehicle testing or hosted receiver yet.
+
+## v0.1.2-dev — CarPlay-specific diagnostic
+Reference: QF001 Android SDK 29, ZLINK 6.1.06 QIANFENG Ultimate. The physical 0.1 test showed an unknown session without metadata; ownership was not established.
+The probe filters media sessions to the exact candidate package com.zjinnova.zlink, reports other sessions only as a count, checks title/display-title and artist/album-artist presence, and listens passively for candidate ZLINK status and QF Bluetooth-music broadcasts. These are hypotheses based on other head units, not verified for this build. External broadcasts are untrusted and never trigger commands; QF_MUSIC presence alone is not evidence of CarPlay metadata. No raw extras, titles, artists or other package names are persisted. Bounded 28-event log; clear the previous log before testing. Start recording, connect CarPlay, play/change/pause/resume, disconnect, stop, export TXT. Capture remains local unless explicitly sent. No root, CAN writes or receiver deployment.
+References: https://developer.android.com/reference/android/media/session/MediaController ; https://github.com/armeehn/device-reveng/blob/main/ZLINK_REWRITE.md ; https://github.com/LazarC11/TheCarLauncher .
+Debug signing may differ between CI runs; if Android refuses an update, export any old report before uninstalling only the diagnostic app and installing the new APK. Never uninstall ZLINK.
