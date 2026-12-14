@@ -18,3 +18,8 @@ Audi A3 8P / 8PA, 2007, red FIS; Android QF001; Raise RZ-AD51; CAN-box firmware 
 ## On-device workflow
 - First APK must be installable directly from GitHub Releases and collect bounded, persistent, user-controlled diagnostics offline, without requiring ADB or root. Provide report preview, export and deletion; no automatic uploads. Follow docs/ON_DEVICE_DIAGNOSTICS.md.
 - Follow docs/FIS_DISPLAY_STATES.md for idle, paused, disconnected, stale metadata and Unicode cases. Radio presence must not depend on active playback. Preserve existing Gateway coding as the baseline; evaluate both registration states only in isolated bench validation.
+
+## Mandatory background operation
+- Both production functions (OEM radio communication and CarPlay-to-FIS metadata) must operate without the app's Activity visible and without Internet. OEM presence is independent of playback or iPhone connection, while respecting vehicle sleep and shutdown.
+- Diagnostic recording must continue when CarPlay is in the foreground, after the user explicitly starts a session. Persist bounded logs locally and allow manual stop/export later. Never keep the display awake or bring the UI to the foreground automatically.
+- Use supported Android service and lifecycle mechanisms, including a foreground-service notification if required by the OS. Test boot, head-unit suspend/resume, process recreation, permissions, and vendor background restrictions; do not claim automatic startup or continuity until verified on QF001. No battery-optimization bypasses or root assumptions.
