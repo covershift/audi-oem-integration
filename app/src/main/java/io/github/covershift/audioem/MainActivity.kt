@@ -22,10 +22,13 @@ class MainActivity: ComponentActivity() {
         setContentView(scroll)
         fun label(s: String) = TextView(this).apply { text=s; textSize=18f; layout.addView(this) }
         fun button(s: String, f: () -> Unit) { layout.addView(Button(this).apply { text=s; setOnClickListener { f() } }) }
-        label("Audi OEM Integration — Diagnóstico ZLINK 0.1.5-dev")
+        label("Audi OEM Integration — Diagnóstico ZLINK 0.1.6-dev")
         label("Solo lectura. CAN deshabilitado. ZLINK / CarPlay; no se guardan títulos, artistas ni notificaciones.")
         status = label("")
         queue = label("Envío: sin reporte")
+        button("Simular CarPlay / FIS (sin CAN)") {
+            CarPlayPreview.show(this)
+        }
         button("Resumen ZLINK (sin IPC)") {
             android.app.AlertDialog.Builder(this).setTitle("Resumen local — sin conexión Binder")
                 .setMessage(PermissionProbe.summary(this))
