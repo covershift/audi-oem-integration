@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Ask Android for the vendor-declared permission; do not define it or bypass denial. -->
+    <uses-permission android:name="zjinnova.android.permission.ZLINK_SERVICE"/>
     <queries>
         <package android:name="com.zjinnova.zlink"/>
         <package android:name="com.qf.framework"/>

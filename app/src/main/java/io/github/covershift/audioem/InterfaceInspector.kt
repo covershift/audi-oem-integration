@@ -18,7 +18,7 @@ object InterfaceInspector {
     private val packages = listOf(ZlinkProbe.PACKAGE, "com.qf.framework")
     @Suppress("DEPRECATION")
     fun inspect(c: Context): String = buildString {
-        appendLine("AUDI OEM / INTERFACES 0.1.3-dev")
+        appendLine("AUDI OEM / INTERFACES 0.1.4-dev")
         appendLine("SDK=" + Build.VERSION.SDK_INT + " | CAN=DISABLED")
         appendLine("LOCAL ONLY | no IPC calls to vendor services")
         val pm = c.packageManager

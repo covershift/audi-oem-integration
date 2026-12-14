@@ -22,10 +22,30 @@ class MainActivity: ComponentActivity() {
         setContentView(scroll)
         fun label(s: String) = TextView(this).apply { text=s; textSize=18f; layout.addView(this) }
         fun button(s: String, f: () -> Unit) { layout.addView(Button(this).apply { text=s; setOnClickListener { f() } }) }
-        label("Audi OEM Integration — Diagnóstico ZLINK 0.1.3-dev")
+        label("Audi OEM Integration — Diagnóstico ZLINK 0.1.4-dev")
         label("Solo lectura. CAN deshabilitado. ZLINK / CarPlay; no se guardan títulos, artistas ni notificaciones.")
         status = label("")
         queue = label("Envío: sin reporte")
+        button("Comprobar permiso ZLINK / servicios") {
+            val report = PermissionProbe.inspect(this)
+            val content = TextView(this).apply {
+                text = report
+                textSize = 17f
+                setTextIsSelectable(true)
+                setPadding(24,16,24,16)
+            }
+            val pane = ScrollView(this).apply { addView(content) }
+            android.app.AlertDialog.Builder(this).setTitle("Permisos e interfaces — solo lectura")
+                .setView(pane)
+                .setPositiveButton("Cerrar",null)
+                .setNeutralButton("Exportar TXT") { _,_ ->
+                    exportText = report
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE); type="text/plain"
+                        putExtra(Intent.EXTRA_TITLE,"zlink-permission.txt")
+                    },7)
+                }.show()
+        }
         button("Inspeccionar ZLINK / QF (solo lectura)") {
             val report = InterfaceInspector.inspect(this)
             val content = TextView(this).apply {
