@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="Audi OEM BENCH ONLY" tools:replace="android:label">
+        <activity android:name="io.github.covershift.audioem.MainActivity" android:exported="false" tools:node="replace"/>
+        <activity android:name="io.github.covershift.audioem.BenchActivity" android:exported="true" android:label="Audi OEM BENCH ONLY">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name="io.github.covershift.audioem.BenchFixtureService" android:exported="false" android:process=":fixture"/>
+    </application>
+</manifest>

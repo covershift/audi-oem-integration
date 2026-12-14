@@ -17,9 +17,28 @@ object PermissionProbe {
     )
 
     @Suppress("DEPRECATION")
+    fun summary(c: Context): String = buildString {
+        val pm = c.packageManager
+        appendLine("CAN: DESHABILITADO")
+        try {
+            val info = pm.getPermissionInfo(PERMISSION, 0)
+            val granted = pm.checkPermission(PERMISSION,c.packageName) == PackageManager.PERMISSION_GRANTED
+            appendLine("Permiso: " + PermissionRules.baseName(info.protectionLevel) + " / " + (if (granted) "CONCEDIDO" else "DENEGADO"))
+            appendLine("Propietario correcto: " + (info.packageName == ZlinkProbe.PACKAGE))
+        } catch (_: Exception) { appendLine("Permiso: NO VERIFICADO") }
+        try {
+            val s = pm.getServiceInfo(candidates.first(),0)
+            appendLine("DaemonService: exported=" + s.exported + " / enabled=" + s.enabled)
+        } catch (_: Exception) { appendLine("DaemonService: NO VERIFICADO") }
+        appendLine("Binder: NO PROBADO EN VEHÍCULO")
+        appendLine("Metadatos: PENDIENTES")
+        appendLine("La prueba de banco es una compilación separada.")
+    }
+
+    @Suppress("DEPRECATION")
     fun inspect(c: Context): String = buildString {
         val pm = c.packageManager
-        appendLine("ZLINK PERMISSION / 0.1.4-dev")
+        appendLine("ZLINK PERMISSION / 0.1.5-dev")
         appendLine("SDK=" + Build.VERSION.SDK_INT + " CAN=DISABLED")
         appendLine("LOCAL ONLY | NO SERVICE CALLS")
         appendLine()

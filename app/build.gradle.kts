@@ -10,8 +10,16 @@ android {
         applicationId = "io.github.covershift.audioem"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.1.4-dev"
+        versionCode = 6
+        versionName = "0.1.5-dev"
+    }
+    buildTypes {
+        create("bench") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".bench"
+            versionNameSuffix = "-isolated-bench"
+            matchingFallbacks += listOf("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

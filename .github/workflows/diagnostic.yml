@@ -36,7 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+      - run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:testBenchUnitTest :app:assembleBench
       - name: Verify APK signature and checksum
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
@@ -49,3 +49,16 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/debug/SHA256SUMS.txt
+
+      - name: Verify separate bench APK
+        run: |
+          apk=app/build/outputs/apk/bench/app-bench.apk
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          (cd "$(dirname "$apk")" && sha256sum app-bench.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audi-oem-isolated-bench-ONLY
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/bench/app-bench.apk
+            app/build/outputs/apk/bench/SHA256SUMS.txt
