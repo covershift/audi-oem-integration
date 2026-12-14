@@ -41,6 +41,7 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='io.github.covershift.audioem.zlinkroot' versionCode='9' versionName='0.1.8-root'"
           (cd "$(dirname "$apk")" && sha256sum app-debug.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:

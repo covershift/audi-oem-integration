@@ -10,10 +10,11 @@ android {
         applicationId = "io.github.covershift.audioem"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "0.1.7-dev"
+        versionCode = 9
+        versionName = "0.1.8-root"
     }
     buildTypes {
+        getByName("debug") { applicationIdSuffix = ".zlinkroot" }
         create("bench") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".bench"

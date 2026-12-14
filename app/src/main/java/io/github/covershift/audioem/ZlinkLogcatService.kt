@@ -13,8 +13,9 @@ import android.os.IBinder
 import android.os.Looper
 
 /**
- * User-initiated bounded read-only trial. No shell, root, escalation, vendor IPC,
- * sockets, CAN or log uploads. READ_LOGS may be denied by Android.
+ * User-initiated root-assisted trial on the verified owner device.
+ * Standard su consent only; fixed, bounded, read-only log command.
+ * No property changes, vendor IPC, sockets, CAN, or uploads.
  */
 class ZlinkLogcatService : Service() {
     private val handler = Handler(Looper.getMainLooper())
@@ -38,11 +39,11 @@ class ZlinkLogcatService : Service() {
             val open = PendingIntent.getActivity(this, 601,
                 Intent(this, ZlinkLogcatActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             startForeground(601, Notification.Builder(this, "zlink_log_probe")
-                .setContentTitle("Prueba ZLINK: lectura local")
+                .setContentTitle("Prueba ZLINK ROOT: lectura local")
                 .setContentText("Captura limitada; sin envío de información")
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentIntent(open).setOngoing(true).build())
-            handler.postDelayed({ complete(id, ZlinkLogPhase.TIMEOUT) }, 120_000L)
+            handler.postDelayed({ complete(id, ZlinkLogPhase.TIMEOUT) }, 165_000L)
             worker = Thread({ capture(id) }, "zlink-logcat-probe").apply {
                 isDaemon = true
                 start()
@@ -56,10 +57,7 @@ class ZlinkLogcatService : Service() {
         var local: Process? = null
         var result = ZlinkLogPhase.ENDED
         try {
-            val started = ProcessBuilder(
-                "/system/bin/logcat", "-b", "main", "-T", "1",
-                "-v", "threadtime", "-v", "epoch", "btopt:D", "*:S"
-            ).redirectErrorStream(true).start()
+            val started = startRootProcess()
             local = started
             synchronized(processLock) {
                 if (cancelled) {
@@ -71,16 +69,39 @@ class ZlinkLogcatService : Service() {
             started.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
                 while (!cancelled) {
                     val line = reader.readLine() ?: break
-                    ZlinkLogParser.parse(line)?.let { ZlinkLogState.accept(id, it) }
+                    if (line.startsWith("AUDIOEM_ROOT:") || line.startsWith("AUDIOEM_LOG_CLOSED:") || line.startsWith("AUDIOEM_FILE:")) {
+                        ZlinkLogState.rootMarker(id, line)
+                    } else {
+                        val event = ZlinkLogParser.parse(line) ?: ZlinkLogParser.parseFile(line, System.currentTimeMillis())
+                        event?.let { ZlinkLogState.accept(id, it) }
+                    }
                 }
             }
+        } catch (_: java.io.IOException) {
+            if (local == null) ZlinkLogState.rootMarker(id, "AUDIOEM_ROOT:UNAVAILABLE")
+            result = ZlinkLogPhase.ERROR
         } catch (_: Exception) {
             result = ZlinkLogPhase.ERROR
         } finally {
             local?.destroy()
             synchronized(processLock) { if (child === local) child = null }
-            if (!cancelled) handler.post { complete(id, result) }
+            if (!cancelled) handler.post {
+                if (ZlinkLogState.snapshot().id == id && ZlinkLogState.snapshot().root == ZlinkRootStatus.PENDING)
+                    ZlinkLogState.rootMarker(id, "AUDIOEM_ROOT:DENIED")
+                complete(id, result)
+            }
         }
+    }
+    private fun startRootProcess(): Process {
+        // Fallback paths only when a binary cannot be started, never when root was denied.
+        var failure: java.io.IOException? = null
+        for (binary in listOf("su", "/system/xbin/su", "/system/bin/su", "/sbin/su", "/su/bin/su")) {
+            try {
+                return ProcessBuilder(binary, "-c", ZlinkRootCommand.script)
+                    .redirectErrorStream(true).start()
+            } catch (e: java.io.IOException) { failure = e }
+        }
+        throw failure ?: java.io.IOException("su unavailable")
     }
     private fun complete(id: Long, phase: ZlinkLogPhase) {
         if (runId != id || id == 0L) return

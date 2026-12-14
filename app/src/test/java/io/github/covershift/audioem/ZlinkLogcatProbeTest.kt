@@ -22,6 +22,24 @@ class ZlinkLogcatProbeTest {
         assertNull(unrelated.field)
         assertNull(unrelated.value)
     }
+    @Test fun nativeFileFieldsAndRootState() {
+        val file = ZlinkLogParser.parseFile("AUDIOEM_FILE_LINE:[12-13 22:36:05.123]MediaItemTitle: Pista", now)!!
+        assertEquals(ZlinkLogField.TITLE, file.field)
+        assertEquals(ZlinkLogOrigin.FILE, file.origin)
+        assertEquals("Pista", file.value)
+        assertNull(ZlinkLogParser.parseFile("AUDIOEM_FILE_LINE:[12-13 22:36:05.123]Secret: x", now))
+        assertNull(ZlinkLogParser.parseFile("AUDIOEM_FILE_LINE:MediaItemTitle: x", now))
+        val id = ZlinkLogState.begin(false, now)
+        ZlinkLogState.rootMarker(id, "AUDIOEM_ROOT:GRANTED")
+        ZlinkLogState.rootMarker(id, "AUDIOEM_FILE:FOUND")
+        ZlinkLogState.accept(id, file)
+        assertEquals(ZlinkRootStatus.GRANTED, ZlinkLogState.snapshot().root)
+        assertEquals("FOUND", ZlinkLogState.snapshot().fileStatus)
+        assertEquals(1, ZlinkLogState.snapshot().fileEvents)
+        assertEquals(0, ZlinkLogState.snapshot().tagEvents)
+        ZlinkLogState.finish(id, ZlinkLogPhase.STOPPED)
+        ZlinkLogState.clear()
+    }
     @Test fun sanitizesAndBoundsFields() {
         assertEquals(256, event("MediaItemTitle", "A".repeat(300)).value!!.length)
         assertEquals("A B", event("MediaItemTitle", "A\u0000 B").value)
