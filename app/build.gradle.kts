@@ -10,11 +10,11 @@ android {
         applicationId = "io.github.covershift.audioem"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.3.0-native-playback"
+        versionCode = 14
+        versionName = "0.3.1-embedded-video"
     }
     buildTypes {
-        getByName("debug") { applicationIdSuffix = ".nativeplayback" }
+        getByName("debug") { applicationIdSuffix = ".embeddedvideo" }
         create("bench") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".bench"
