@@ -10,11 +10,11 @@ android {
         applicationId = "io.github.covershift.audioem"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.2.0-status"
+        versionCode = 13
+        versionName = "0.3.0-native-playback"
     }
     buildTypes {
-        getByName("debug") { applicationIdSuffix = ".fisstatus" }
+        getByName("debug") { applicationIdSuffix = ".nativeplayback" }
         create("bench") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".bench"

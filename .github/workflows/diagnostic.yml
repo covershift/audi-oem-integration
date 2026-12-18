@@ -41,25 +41,13 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose "$apk"
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='io.github.covershift.audioem.fisstatus' versionCode='10' versionName='0.2.0-status'"
-          (cd "$(dirname "$apk")" && sha256sum app-debug.apk > SHA256SUMS.txt)
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='io.github.covershift.audioem.nativeplayback' versionCode='13' versionName='0.3.0-native-playback'"
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "launchable-activity: name='io.github.covershift.audioem.NativePlaybackActivity'"
+          ! "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump permissions "$apk" | grep -F "android.permission.INTERNET"
+          cp "$apk" app/build/outputs/apk/debug/AudiFIS-NativePlayback-v0.3.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: audi-oem-diagnostic-dev
+          name: AudiFIS-NativePlayback-v0.3.0
           if-no-files-found: error
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/SHA256SUMS.txt
+          path: app/build/outputs/apk/debug/AudiFIS-NativePlayback-v0.3.0.apk
 
-      - name: Verify separate bench APK
-        run: |
-          apk=app/build/outputs/apk/bench/app-bench.apk
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose "$apk"
-          (cd "$(dirname "$apk")" && sha256sum app-bench.apk > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: audi-oem-isolated-bench-ONLY
-          if-no-files-found: error
-          path: |
-            app/build/outputs/apk/bench/app-bench.apk
-            app/build/outputs/apk/bench/SHA256SUMS.txt
